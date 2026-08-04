@@ -3,59 +3,300 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>WebP 压缩</title>
+<title>图片压缩 · WebP / JPG / PNG</title>
 <style>
+:root{
+  --bg:#0b0f15; --panel:#131b27; --panel2:#0e1520; --line:#213042; --line2:#2b3d55;
+  --txt:#e8eef6; --mut:#8496ac; --acc:#3dd6c6; --acc-dim:#1c8a80;
+  --warn:#f0b45a; --danger:#f0685f; --r:14px;
+  --mono:"Cascadia Mono","JetBrains Mono",Consolas,ui-monospace,monospace;
+}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:#0f1419;color:#e7ecf3;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1.5rem}
-main{width:100%;max-width:400px}
-h1{font-size:1.1rem;margin-bottom:1rem;text-align:center}
-.zone{border:2px dashed #2d3a4f;border-radius:12px;padding:2rem 1rem;text-align:center;background:#1a2332;margin-bottom:1rem;outline:none}
-.zone:focus{border-color:#3dd6c6}
-.zone p{color:#8b9cb3;font-size:.9rem}
-.zone .big{color:#e7ecf3;margin-bottom:.35rem}
-.preview{background:#0c1016;border-radius:10px;min-height:160px;display:none;align-items:center;justify-content:center;margin-bottom:1rem}
-.preview.show{display:flex}
-.preview img{max-width:100%;max-height:240px;object-fit:contain}
-.btn{width:100%;padding:.75rem;border:none;border-radius:8px;font-size:1rem;font-weight:600;cursor:pointer;background:#3dd6c6;color:#0a1218}
-.btn:disabled{opacity:.35;cursor:not-allowed}
-.status{margin-top:.75rem;font-size:.85rem;color:#8b9cb3;text-align:center;min-height:1.2em}
-.status.ok{color:#3dd6c6}
+html,body{height:100%}
+body{
+  font-family:"Segoe UI",-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  color:var(--txt);min-height:100vh;
+  background:
+    radial-gradient(720px 420px at 88% -8%, rgba(61,214,198,.10), transparent 60%),
+    radial-gradient(560px 520px at -8% 108%, rgba(61,150,214,.08), transparent 60%),
+    var(--bg);
+  display:flex;align-items:flex-start;justify-content:center;padding:2.2rem 1rem 3rem;
+}
+main{width:100%;max-width:560px}
+
+/* header */
+header{text-align:center;margin-bottom:1.1rem;animation:rise .5s .05s both}
+.mark{width:34px;height:34px;margin:0 auto .55rem;position:relative}
+.mark::before{content:"";position:absolute;inset:0;border:2px solid var(--acc);transform:rotate(45deg);border-radius:6px}
+.mark::after{content:"";position:absolute;inset:9px;background:var(--acc);border-radius:50%;box-shadow:0 0 14px rgba(61,214,198,.6)}
+h1{font-size:1.25rem;font-weight:800;letter-spacing:.14em}
+header p{color:var(--mut);font-size:.82rem;margin-top:.3rem;letter-spacing:.02em}
+
+/* drop zone */
+.zone{
+  border:2px dashed var(--line2);border-radius:var(--r);padding:2rem 1rem;text-align:center;
+  background:rgba(19,27,39,.55);outline:none;cursor:pointer;transition:.22s;
+}
+.zone:hover,.zone:focus,.zone.over{border-color:var(--acc);background:rgba(24,36,52,.8);box-shadow:0 0 0 4px rgba(61,214,198,.10)}
+.zone .ico{font-size:1.5rem;color:var(--acc);margin-bottom:.4rem;transition:.22s}
+.zone:hover .ico{transform:translateY(-3px)}
+.zone .big{font-weight:700;margin-bottom:.25rem}
+.zone .sub{color:var(--mut);font-size:.78rem}
+.zone .kbd{display:inline-block;font-family:var(--mono);font-size:.7rem;background:#0a1019;border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:.1rem .35rem;margin:0 .1rem;color:var(--acc)}
+.zone.loaded{padding:.55rem .9rem;display:flex;align-items:center;justify-content:center;gap:.5rem}
+.zone.loaded .ico,.zone.loaded .sub{display:none}
+.zone.loaded .big{font-size:.85rem;color:var(--mut)}
+.zone.loaded .big b{color:var(--acc)}
+
+/* panel */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:.85rem 1rem 1rem;margin-top:.85rem;animation:rise .4s .05s both}
+.row{display:flex;align-items:center;gap:.6rem;margin-top:.55rem}
+.row:first-child{margin-top:0}
+.row>label{width:3.6rem;font-size:.8rem;color:var(--mut);flex-shrink:0}
+.row .grow{flex:1;display:flex;align-items:center;gap:.6rem;min-width:0}
+.hint{font-size:.72rem;color:var(--mut);margin-top:.45rem;line-height:1.5}
+.hint b{color:var(--acc);font-weight:600}
+
+/* number input */
+input[type=number]{
+  width:72px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:var(--txt);
+  padding:.34rem .5rem;font-family:var(--mono);font-size:.85rem;outline:none;transition:.15s;text-align:right;
+}
+input[type=number]:focus{border-color:var(--acc)}
+
+/* range */
+input[type=range]{
+  -webkit-appearance:none;appearance:none;flex:1;min-width:0;height:5px;border-radius:999px;outline:none;cursor:pointer;
+  background:linear-gradient(90deg,var(--acc) var(--p,0%),var(--line) var(--p,0%));
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:17px;height:17px;border-radius:50%;background:var(--acc);border:3px solid var(--panel);
+  box-shadow:0 0 0 2px var(--acc),0 2px 6px rgba(0,0,0,.4);transition:.15s;
+}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.12)}
+input[type=range]::-moz-range-thumb{width:17px;height:17px;border-radius:50%;background:var(--acc);border:3px solid var(--panel);box-shadow:0 0 0 2px var(--acc);cursor:pointer}
+
+/* chips (presets) */
+.chips{display:flex;gap:.35rem;margin-left:auto}
+.chip{
+  background:var(--panel2);border:1px solid var(--line);color:var(--mut);border-radius:999px;
+  padding:.22rem .6rem;font-size:.75rem;font-family:var(--mono);cursor:pointer;transition:.15s;
+}
+.chip:hover{color:var(--acc);border-color:var(--acc)}
+.chip.active{background:rgba(61,214,198,.12);border-color:var(--acc);color:var(--acc)}
+
+/* segmented */
+.seg{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+.seg.grow{flex:1}
+.seg button{
+  flex:1;border:0;background:transparent;color:var(--mut);padding:.4rem .5rem;border-radius:8px;
+  font-size:.84rem;font-weight:600;cursor:pointer;transition:.15s;white-space:nowrap;
+}
+.seg button:hover:not(.active){color:var(--txt)}
+.seg button.active{background:var(--acc);color:#06131a;box-shadow:0 1px 6px rgba(61,214,198,.35)}
+.seg button .tiny{display:block;font-size:.62rem;font-weight:400;opacity:.75;line-height:1}
+.seg button.active .tiny{opacity:.8}
+
+/* result */
+.result{margin-top:.9rem;animation:rise .4s .1s both}
+
+/* dual side-by-side view */
+.dual{display:flex;gap:.7rem;align-items:stretch}
+.card{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:.6rem;display:flex;flex-direction:column}
+.card-h{display:flex;align-items:center;gap:.42rem;font-size:.78rem;font-weight:700;margin-bottom:.5rem}
+.card-h em{margin-left:auto;font-style:normal;font-size:.7rem;font-family:var(--mono);color:var(--acc)}
+.dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.dot.o{background:#9fc7ff;box-shadow:0 0 8px rgba(159,199,255,.8)}
+.dot.c{background:var(--acc);box-shadow:0 0 8px rgba(61,214,198,.8)}
+.img-box{
+  position:relative;border-radius:8px;border:1px solid var(--line);background:#000;
+  overflow:auto;display:flex;align-items:center;justify-content:center;height:220px;
+}
+.img-box img{display:block;max-width:none;pointer-events:none}
+.img-box.fit img{width:100%;height:100%;object-fit:fill}
+.card-meta{display:flex;justify-content:space-between;gap:.5rem;margin-top:.5rem;font-family:var(--mono);font-size:.68rem;color:var(--mut)}
+.card-meta b{color:var(--txt);font-weight:600}
+@media(max-width:520px){.dual{flex-direction:column}}
+
+/* meta chips */
+.meta{display:flex;flex-wrap:wrap;gap:.4rem;margin:.75rem 0;justify-content:center}
+.meta .c{
+  background:var(--panel);border:1px solid var(--line);padding:.3rem .65rem;border-radius:999px;
+  font-size:.76rem;color:var(--mut);display:inline-flex;gap:.4rem;align-items:center;font-family:var(--mono);
+}
+.meta .c b{color:var(--txt)}
+.meta .c.win{color:var(--acc);border-color:rgba(61,214,198,.4);background:rgba(61,214,198,.06)}
+.meta .c .arrow{color:var(--mut)}
+
+/* actions */
+.actions{display:flex;gap:.6rem}
+.btn{
+  flex:1;display:flex;align-items:center;justify-content:center;gap:.5rem;padding:.72rem .8rem;
+  border-radius:11px;border:1px solid var(--line);background:var(--panel);color:var(--txt);
+  font-size:.9rem;font-weight:600;cursor:pointer;transition:.18s;font-family:inherit;
+}
+.btn:hover{border-color:var(--acc);transform:translateY(-1px)}
+.btn:active{transform:translateY(0)}
+.btn:disabled{opacity:.35;cursor:not-allowed;transform:none}
+.btn.primary{background:var(--acc);color:#06131a;border-color:transparent;box-shadow:0 4px 16px rgba(61,214,198,.28)}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.flash{animation:pop .4s}
+.btn kbd{font-family:var(--mono);font-size:.68rem;background:rgba(6,19,26,.22);border:1px solid rgba(6,19,26,.3);border-bottom-width:2px;border-radius:5px;padding:.05rem .32rem}
+.btn.primary kbd{background:rgba(6,19,26,.14)}
+
+/* status */
+.status{margin-top:.8rem;font-size:.82rem;color:var(--mut);text-align:center;min-height:1.3em;font-family:var(--mono)}
+.status.ok{color:var(--acc)}
+.status.bad{color:var(--danger)}
+
+/* zoom control */
+.zoom-bar{display:flex;align-items:center;justify-content:center;gap:.6rem;margin-bottom:.7rem}
+.zoom-bar .lb{font-size:.78rem;color:var(--mut)}
+.zoom-bar .seg{width:auto;padding:2px}
+.zoom-bar .seg button{padding:.24rem .65rem;font-size:.76rem}
+.zoom-bar .hint{font-size:.72rem;color:var(--mut);margin:0}
+
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(.94)}100%{transform:scale(1)}}
 </style>
 </head>
 <body>
 <main>
-<h1>WebP 压缩</h1>
-<div class="zone" id="zone" tabindex="0">
-  <p class="big">Ctrl+V 粘贴图片</p>
-  <p>自动压缩后点下载</p>
-</div>
-<div class="preview" id="preview"></div>
-<button type="button" class="btn" id="btnDl" disabled>下载 WebP</button>
-<p class="status" id="status">等待粘贴…</p>
+  <header>
+    <div class="mark" aria-hidden="true"></div>
+    <h1>图片压缩</h1>
+    <p>粘贴 · 拖入 · 选择图片 → 压缩 → 一键复制</p>
+  </header>
+
+  <div class="zone" id="zone" tabindex="0">
+    <div class="ico" aria-hidden="true">⤓</div>
+    <p class="big">点击选择 或 <span class="kbd">Ctrl+V</span> 粘贴图片</p>
+    <p class="sub">PNG · JPG · WebP · GIF（动图仅取首帧）</p>
+  </div>
+  <input type="file" id="fileIn" accept="image/*" hidden>
+
+  <section class="panel" id="panel" hidden>
+    <div class="row">
+      <label>目标大小</label>
+      <div class="grow">
+        <input type="range" id="targetSlider" min="1" max="200" step="1" value="10">
+        <input type="number" id="targetNum" min="1" max="5000" step="1" value="10">
+        <span style="color:var(--mut);font-size:.8rem">KB</span>
+      </div>
+      <div class="chips" id="presets"></div>
+    </div>
+
+    <div class="row">
+      <label>输出格式</label>
+      <div class="seg grow" id="fmtSeg">
+        <button data-fmt="webp" class="active">WebP<span class="tiny">最佳压缩</span></button>
+        <button data-fmt="jpeg">JPG<span class="tiny">通用</span></button>
+        <button data-fmt="png">PNG<span class="tiny">无损</span></button>
+      </div>
+    </div>
+
+    <div class="row">
+      <label>压缩策略</label>
+      <div class="seg grow" id="stratSeg">
+        <button data-strat="size" class="active">大小优先<span class="tiny">保证目标K</span></button>
+        <button data-strat="clarity">清晰优先<span class="tiny">不缩放尺寸</span></button>
+      </div>
+    </div>
+
+    <div class="row" id="qRow">
+      <label>质量上限</label>
+      <div class="grow">
+        <input type="range" id="qSlider" min="40" max="100" step="1" value="90">
+        <span id="qVal" style="color:var(--acc);font-family:var(--mono);font-size:.82rem;width:3rem;text-align:right">90%</span>
+      </div>
+    </div>
+
+    <p class="hint" id="stratHint">大小优先：自动降低质量 / 缩放尺寸，<b>确保达到目标大小</b>。</p>
+  </section>
+
+  <section class="result" id="result" hidden>
+    <div class="zoom-bar">
+      <span class="lb">显示倍率</span>
+      <div class="seg" id="zoomSeg">
+        <button data-zoom="fit" class="active">适配</button>
+        <button data-zoom="1">100%</button>
+        <button data-zoom="2">200%</button>
+        <button data-zoom="3">300%</button>
+      </div>
+      <span class="hint" id="zoomHint">适配</span>
+    </div>
+
+    <div class="dual">
+      <div class="card">
+        <div class="card-h"><span class="dot o"></span>原图<span class="hint" style="margin:0">点击放大</span></div>
+        <div class="img-box" id="boxA"><img id="imgA" alt="原图"></div>
+        <div class="card-meta"><span id="mOrig">原</span><span id="mDim">--×--</span></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><span class="dot c"></span>压缩后<span class="hint" style="margin:0">点击放大</span></div>
+        <div class="img-box" id="boxB"><img id="imgB" alt="压缩后"></div>
+        <div class="card-meta"><span id="mNew">压</span><span id="mSave">--</span></div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn primary" id="btnCopy">⧉ 复制图片 <kbd>Ctrl+C</kbd></button>
+      <button type="button" class="btn" id="btnDl">⤓ 下载</button>
+    </div>
+  </section>
+
+  <p class="status" id="status">等待图片…</p>
 </main>
+
 <script>
-const zone=document.getElementById("zone");
-const preview=document.getElementById("preview");
-const btnDl=document.getElementById("btnDl");
-const statusEl=document.getElementById("status");
-const TARGET_KB=10;
-let webpBlob=null,previewUrl=null,token=0;
+(()=>{
+"use strict";
+const $=id=>document.getElementById(id);
+const zone=$("zone"),fileIn=$("fileIn"),
+  imgA=$("imgA"),imgB=$("imgB"),panel=$("panel"),result=$("result"),statusEl=$("status"),
+  boxA=$("boxA"),boxB=$("boxB"),zoomSeg=$("zoomSeg"),zoomHint=$("zoomHint"),
+  mOrig=$("mOrig"),mDim=$("mDim"),mNew=$("mNew"),mSave=$("mSave"),
+  targetSlider=$("targetSlider"),targetNum=$("targetNum"),presets=$("presets"),
+  fmtSeg=$("fmtSeg"),stratSeg=$("stratSeg"),
+  qRow=$("qRow"),qSlider=$("qSlider"),qVal=$("qVal"),stratHint=$("stratHint"),
+  btnCopy=$("btnCopy"),btnDl=$("btnDl");
 
-function setStatus(msg,ok){statusEl.textContent=msg;statusEl.className="status"+(ok?" ok":"");}
+const state={img:null,fmt:"webp",targetKB:10,maxQ:.9,allowScale:true,outBlob:null,
+  scale:1,quality:null,origUrl:null,outUrl:null,token:0,zoom:"fit",lightbox:null};
 
-function showPreview(blob){
-  if(previewUrl)URL.revokeObjectURL(previewUrl);
-  previewUrl=URL.createObjectURL(blob);
-  preview.innerHTML='<img src="'+previewUrl+'" alt="预览">';
-  preview.classList.add("show");
+const MIME={webp:"image/webp",jpeg:"image/jpeg",png:"image/png"};
+const FMT_LABEL={webp:"WebP",jpeg:"JPG",png:"PNG"};
+const PRESET=[5,10,20,50,100];
+
+/* ---------- ui helpers ---------- */
+function setStatus(msg,ok){
+  statusEl.textContent=msg;
+  statusEl.className="status"+(ok?" ok":ok===false?" bad":"");
+}
+function flash(btn,txt){
+  btn.classList.add("flash");
+  setTimeout(()=>btn.classList.remove("flash"),450);
+}
+function syncSlider(slider,val){
+  const p=((val-slider.min)/(slider.max-slider.min))*100;
+  slider.style.setProperty("--p",p+"%");
+}
+function setTarget(kb){
+  kb=Math.min(5000,Math.max(1,Math.round(kb)));
+  state.targetKB=kb;
+  targetSlider.value=Math.min(200,kb);
+  targetNum.value=kb;
+  syncSlider(targetSlider,targetSlider.value);
+  document.querySelectorAll("#presets .chip").forEach(c=>c.classList.toggle("active",+c.dataset.kb===kb));
+}
+function setQ(pct){
+  state.maxQ=pct/100;
+  qSlider.value=pct;
+  qVal.textContent=pct+"%";
+  syncSlider(qSlider,pct);
 }
 
-function hidePreview(){
-  preview.classList.remove("show");
-  preview.innerHTML="";
-  if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null;}
-}
-
+/* ---------- image helpers ---------- */
 function loadImage(blob){
   return new Promise((res,rej)=>{
     const u=URL.createObjectURL(blob),img=new Image();
@@ -64,65 +305,240 @@ function loadImage(blob){
     img.src=u;
   });
 }
-
-function encodeWebp(img,scale,q){
+function encode(img,fmt,scale,q){
   const w=Math.max(1,Math.round(img.naturalWidth*scale));
   const h=Math.max(1,Math.round(img.naturalHeight*scale));
   const c=document.createElement("canvas");
   c.width=w;c.height=h;
-  c.getContext("2d").drawImage(img,0,0,w,h);
-  return new Promise(r=>{c.toBlob(b=>r(b||new Blob([])),"image/webp",q);});
+  const ctx=c.getContext("2d");
+  if(fmt==="jpeg"){ctx.fillStyle="#ffffff";ctx.fillRect(0,0,w,h);}
+  ctx.drawImage(img,0,0,w,h);
+  return new Promise(r=>c.toBlob(b=>r(b||new Blob([])),MIME[fmt],q));
 }
 
-async function compress(img,targetBytes){
+/* lossless (png): size only controlled by resolution */
+async function compressPng(img,target,allowScale){
   let scale=1,best=null;
-  while(scale>=0.05){
-    let lo=0.05,hi=0.95,local=null;
-    for(let i=0;i<14;i++){
-      const q=(lo+hi)/2,blob=await encodeWebp(img,scale,q);
-      if(!blob.size)break;
-      if(blob.size<=targetBytes){local=blob;lo=q;}else hi=q;
-    }
-    if(local){best=local;if(best.size<=targetBytes)return best;}
-    const probe=await encodeWebp(img,scale,0.05);
-    if(!probe.size||probe.size<=targetBytes){if(probe.size)best=probe;break;}
-    scale*=0.75;
+  while(scale>=.05){
+    const b=await encode(img,"png",scale,.92);
+    if(!b.size)break;
+    best=b;
+    if(b.size<=target||!allowScale)break;
+    scale*=.75;
   }
-  return best||await encodeWebp(img,0.05,0.05);
+  return {blob:best||await encode(img,"png",.05,.92),scale:scale,bestQ:null};
+}
+/* lossy (webp/jpeg): quality binary-search, then downscale if needed */
+async function compressLossy(img,target,fmt,allowScale,maxQ){
+  let scale=1,best=null,bestQ=0;
+  while(scale>=.05){
+    let lo=.05,hi=maxQ,local=null,localQ=0;
+    for(let i=0;i<11;i++){
+      const q=(lo+hi)/2,b=await encode(img,fmt,scale,q);
+      if(!b.size)break;
+      if(b.size<=target){local=b;localQ=q;lo=q;}else hi=q;
+    }
+    if(local){best=local;bestQ=localQ;if(best.size<=target)break;}
+    const probe=await encode(img,fmt,scale,.05);
+    if(!probe.size)break;
+    if(probe.size<=target){best=probe;bestQ=.05;break;}
+    if(!allowScale){if(!best||probe.size<best.size){best=probe;bestQ=.05;}break;}
+    scale*=.75;
+  }
+  if(!best){best=await encode(img,fmt,.05,maxQ);bestQ=maxQ;scale=.05;}
+  return {blob:best,scale:scale,bestQ:bestQ};
 }
 
-function download(){
-  if(!webpBlob)return;
-  const a=document.createElement("a");
-  a.href=URL.createObjectURL(webpBlob);
-  a.download="image.webp";
-  a.click();
-  URL.revokeObjectURL(a.href);
-  setStatus("已下载 image.webp",true);
-}
-
-async function handlePaste(file){
-  if(!file?.type.startsWith("image/"))return;
-  webpBlob=null;
-  btnDl.disabled=true;
-  hidePreview();
-  const t=++token;
+/* ---------- compress ---------- */
+async function compress(){
+  if(!state.img)return;
+  const t=++state.token;
+  const target=state.targetKB*1024;
   setStatus("压缩中…");
   try{
+    const r=state.fmt==="png"
+      ? await compressPng(state.img,target,state.allowScale)
+      : await compressLossy(state.img,target,state.fmt,state.allowScale,state.maxQ);
+    if(t!==state.token)return;
+    state.outBlob=r.blob;state.scale=r.scale;state.quality=r.bestQ;
+    showResult();
+    setStatus("完成 "+fmt(r.blob.size)+" · 点击图片放大，Ctrl+C 复制",true);
+    cmp.focus({preventScroll:true});
+  }catch(e){
+    if(t===state.token)setStatus("压缩失败",false);
+  }
+}
+function fmt(n){return (n/1024).toFixed(1)+"KB";}
+
+function showResult(){
+  if(state.origUrl)URL.revokeObjectURL(state.origUrl);
+  if(state.outUrl)URL.revokeObjectURL(state.outUrl);
+  state.origUrl=URL.createObjectURL(state.srcBlob);
+  state.outUrl=URL.createObjectURL(state.outBlob);
+  imgA.src=state.origUrl;imgB.src=state.outUrl;
+  result.hidden=false;
+  applyZoom();
+  buildMeta();
+  btnDl.disabled=false;
+  btnDl.innerHTML='⤓ 下载 .'+state.fmt;
+}
+function buildMeta(){
+  const {img}=state;
+  const orig=state.srcBlob.size,out=state.outBlob.size;
+  const pct=Math.round((1-out/orig)*100);
+  mOrig.innerHTML='<b>'+fmt(orig)+'</b>';
+  mNew.innerHTML='<b>'+fmt(out)+'</b> '+FMT_LABEL[state.fmt]
+    +' · 缩放'+Math.round(state.scale*100)+'%'
+    +(state.quality!=null?' · 质量'+Math.round(state.quality*100)+'%':' · 无损');
+  mDim.textContent=img.naturalWidth+'×'+img.naturalHeight;
+  mSave.textContent='−'+pct+'%';
+}
+function applyZoom(){
+  if(!state.img||result.hidden)return;
+  const fit=state.zoom==="fit";
+  const w=state.img.naturalWidth,h=state.img.naturalHeight;
+  [boxA,boxB].forEach((box,i)=>{
+    box.classList.toggle("fit",fit);
+    const img=i===0?imgA:imgB;
+    img.style.width=fit?"":(w*state.zoom)+"px";
+    img.style.height=fit?"":(h*state.zoom)+"px";
+  });
+  if(!fit)boxA.scrollTop=boxB.scrollTop=boxA.scrollLeft=boxB.scrollLeft=0;
+}
+
+/* ---------- input flow ---------- */
+async function handleFile(file){
+  if(!file?.type.startsWith("image/"))return;
+  const t=++state.token;
+  setStatus("读取图片…");
+  try{
     const img=await loadImage(file);
-    if(t!==token)return;
-    webpBlob=await compress(img,TARGET_KB*1024);
-    if(t!==token)return;
-    showPreview(webpBlob);
-    btnDl.disabled=false;
-    const kb=(webpBlob.size/1024).toFixed(1);
-    setStatus("完成 "+kb+" KB，可下载",true);
-  }catch{
-    if(t!==token)return;
-    setStatus("压缩失败",false);
+    if(t!==state.token)return;
+    state.img=img;state.srcBlob=file;
+    zone.classList.add("loaded");
+    zone.innerHTML='<p class="big">⤓ <b>换一张图</b> — 点击 / Ctrl+V 粘贴 / 拖入</p>';
+    panel.hidden=false;
+    result.hidden=true;
+    btnDl.disabled=true;
+    imgA.removeAttribute("src");imgB.removeAttribute("src");
+    await compress();
+  }catch(e){
+    if(t===state.token)setStatus("无法读取该图片",false);
   }
 }
 
+/* ---------- copy ---------- */
+function blobToPng(blob){
+  return new Promise((res,rej)=>{
+    const u=URL.createObjectURL(blob),im=new Image();
+    im.onload=()=>{
+      const c=document.createElement("canvas");
+      c.width=im.naturalWidth;c.height=im.naturalHeight;
+      c.getContext("2d").drawImage(im,0,0);
+      c.toBlob(b=>{URL.revokeObjectURL(u);b?res(b):rej();},"image/png");
+    };
+    im.onerror=()=>{URL.revokeObjectURL(u);rej();};
+    im.src=u;
+  });
+}
+async function copy(){
+  if(!state.outBlob)return;
+  if(!navigator.clipboard||!window.ClipboardItem){
+    setStatus("当前浏览器不支持复制图片，请使用下载",false);return;
+  }
+  setStatus("正在写入剪贴板…");
+  try{
+    let blob=state.outBlob;
+    if(blob.type!=="image/png")blob=await blobToPng(blob);
+    await navigator.clipboard.write([new ClipboardItem({"image/png":blob})]);
+    setStatus("已复制 ✓ 直接 Ctrl+V 粘贴到任意位置",true);
+    flash(btnCopy,"已复制 ✓");
+  }catch(e){
+    setStatus("复制失败（请先点击页面，再按 Ctrl+C）",false);
+  }
+}
+
+/* ---------- download ---------- */
+function download(){
+  if(!state.outBlob)return;
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(state.outBlob);
+  a.download="squeeze-"+state.img.naturalWidth+"x"+state.img.naturalHeight+"."+state.fmt;
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+  setStatus("已下载 ."+state.fmt,true);
+}
+
+/* ---------- events ---------- */
+let rtimer=0;
+function scheduleCompress(){clearTimeout(rtimer);rtimer=setTimeout(compress,120);}
+
+/* controls */
+targetSlider.addEventListener("input",()=>setTarget(+targetSlider.value)||scheduleCompress());
+targetNum.addEventListener("input",()=>{let v=+targetNum.value;if(isNaN(v))return;setTarget(v);});
+targetNum.addEventListener("change",()=>setTarget(+targetNum.value||10));
+fmtSeg.addEventListener("click",e=>{
+  const b=e.target.closest("[data-fmt]");if(!b||b.classList.contains("active"))return;
+  fmtSeg.querySelectorAll("button").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active");
+  state.fmt=b.dataset.fmt;
+  qRow.hidden=state.fmt==="png";
+  if(state.img)scheduleCompress();
+});
+stratSeg.addEventListener("click",e=>{
+  const b=e.target.closest("[data-strat]");if(!b||b.classList.contains("active"))return;
+  stratSeg.querySelectorAll("button").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active");
+  state.allowScale=b.dataset.strat==="size";
+  stratHint.innerHTML=state.allowScale
+    ? '大小优先：自动降低质量 / 缩放尺寸，<b>确保达到目标大小</b>。'
+    : '清晰优先：<b>不缩放尺寸</b>，仅调质量；无法达标时给出实际大小。';
+  if(state.img)scheduleCompress();
+});
+qSlider.addEventListener("input",()=>{setQ(+qSlider.value);if(state.img)scheduleCompress();});
+
+/* presets + slider init */
+PRESET.forEach(kb=>{
+  const c=document.createElement("button");
+  c.className="chip";c.dataset.kb=kb;c.textContent=kb+"K";
+  c.addEventListener("click",()=>{setTarget(kb);if(state.img)scheduleCompress();});
+  presets.appendChild(c);
+});
+setTarget(10);setQ(90);syncSlider(targetSlider,10);syncSlider(qSlider,90);
+
+/* ---------- display zoom ---------- */
+zoomSeg.addEventListener("click",e=>{
+  const b=e.target.closest("[data-zoom]");if(!b)return;
+  zoomSeg.querySelectorAll("button").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active");
+  state.zoom=b.dataset.zoom;
+  zoomHint.textContent=state.zoom==="fit"?"适配":state.zoom+"倍像素";
+  if(state.img)applyZoom();
+});
+
+/* ---------- lightbox (click to zoom a single image) ---------- */
+const lb=document.createElement("div");
+lb.style.cssText="position:fixed;inset:0;background:rgba(5,8,13,.92);z-index:80;display:none;align-items:center;justify-content:center;cursor:zoom-out;user-select:none";
+lb.innerHTML='<img alt="" style="max-width:96vw;max-height:92vh;display:block;box-shadow:0 20px 80px rgba(0,0,0,.7);border-radius:4px">';
+document.body.appendChild(lb);
+const lbImg=lb.firstElementChild,lbTag=document.createElement("div");
+lbTag.style.cssText="position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:rgba(19,27,39,.9);border:1px solid var(--line);color:var(--txt);font-size:.78rem;font-family:var(--mono);padding:.35rem .8rem;border-radius:999px";
+lb.appendChild(lbTag);
+function openLightbox(which){
+  const url=which==="a"?state.origUrl:state.outUrl;
+  const label=which==="a"?"原图":"压缩后";
+  lbImg.src=url;
+  lbTag.textContent=label+" · "+state.img.naturalWidth+"×"+state.img.naturalHeight;
+  lb.style.display="flex";
+}
+lb.addEventListener("click",()=>{lb.style.display="none";lbImg.removeAttribute("src");});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&lb.style.display==="flex"){lb.style.display="none";lbImg.removeAttribute("src");}
+});
+boxA.addEventListener("click",()=>openLightbox("a"));
+boxB.addEventListener("click",()=>openLightbox("b"));
+
+/* paste / drop / click */
 document.addEventListener("paste",e=>{
   const items=e.clipboardData?.items;
   if(!items)return;
@@ -130,13 +546,35 @@ document.addEventListener("paste",e=>{
     if(item.type.startsWith("image/")){
       e.preventDefault();
       const f=item.getAsFile();
-      if(f)handlePaste(f);
+      if(f)handleFile(f);
       return;
     }
   }
 });
+zone.addEventListener("click",()=>fileIn.click());
+fileIn.addEventListener("change",()=>{
+  if(fileIn.files[0])handleFile(fileIn.files[0]);
+  fileIn.value="";
+});
+["dragover","dragenter"].forEach(ev=>zone.addEventListener(ev,e=>{e.preventDefault();zone.classList.add("over");}));
+["dragleave","drop"].forEach(ev=>zone.addEventListener(ev,e=>{e.preventDefault();zone.classList.remove("over");}));
+zone.addEventListener("drop",e=>{
+  const f=e.dataTransfer?.files?.[0];
+  if(f)handleFile(f);
+});
 
+/* Ctrl+C → copy result (anywhere once result exists) */
+document.addEventListener("keydown",e=>{
+  const isCopy=(e.ctrlKey||e.metaKey)&&(e.key==="c"||e.key==="C");
+  if(!isCopy||!state.outBlob)return;
+  const ae=document.activeElement;
+  if(!(ae instanceof HTMLInputElement)&&!(ae instanceof HTMLTextAreaElement)){e.preventDefault();copy();}
+});
+
+/* buttons */
+btnCopy.addEventListener("click",copy);
 btnDl.addEventListener("click",download);
 zone.focus();
+})();
 </script>
 </body></html>
