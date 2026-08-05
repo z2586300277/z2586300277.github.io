@@ -34,6 +34,8 @@ aside: true
 
 - 🍈 [大模型](/llm.md) - 大模型原理
 
+- 🔥 [AI Agent](/agent/AiAgent) - AI Agent
+
 <!-- - 🐱 [工作流](/workflow.md) - 工作流的相关资源 -->
 
 ### 链接
