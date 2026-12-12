@@ -24,16 +24,6 @@
       animation: edt-promo-slidein--v1 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
-    .edt-promo-card--v1::before {
-      content: "";
-      position: absolute;
-      left: 0;
-      right: 0;
-      top: 0;
-      height: 2px;
-      background: linear-gradient(90deg, #2656f4, #ce6bf3);
-    }
-
     @keyframes edt-promo-slidein--v1 {
       from { opacity: 0; transform: translateX(300px); }
       to { opacity: 1; transform: translateX(0); }
